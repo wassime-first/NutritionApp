@@ -9,9 +9,11 @@ import NavBar from "./components/NavBar.jsx";
 import Footer from "./components/Footer.jsx";
 import Calculator from "./Calculator.jsx";
 import Add from "./Add.jsx";
+import Out from "./assets/sounds/out.mp3"
 
 
-function App() {
+
+function App({mode, setMode}) {
     // today  date
     const today = new Date();
     const yyyy = today.getFullYear();
@@ -27,6 +29,8 @@ function App() {
     const [loggedIn, setLoggedIn] = useState(false);
     // navigate
     const navigate = useNavigate();
+    //sound effect
+    const out = new  Audio(Out)
 
     useEffect(() => {
         axios.get("/api/user")
@@ -46,6 +50,8 @@ function App() {
         await axios.get('/api/logout')
         setLoggedIn(false)
         setUser(null);
+        out.currentTime=0;
+        await out.play()
         navigate("/login");
 
     }
@@ -61,6 +67,8 @@ function App() {
                              logout={logout}
                              date={date}
                              setDate={setDate}
+                             mode={mode}
+                             setMode={setMode}
                              name={user && user.name}
 
             />}

@@ -24,13 +24,15 @@ import Snackbar from '@mui/material/Snackbar';
 import Alert from '@mui/material/Alert';
 import VerticalAlignTopIcon from '@mui/icons-material/VerticalAlignTop';
 import CardMedia from '@mui/material/CardMedia';
-import Fart
-    from "../src/assets/sounds/YTDown.com_Shorts_Media_Ql2ihwQtfvM_Dramatic-fart-sound-effect-no-copyright_006_48k.m4a"
 import {Skeleton} from "@mui/material";
 import VerticalAlignBottomIcon from '@mui/icons-material/VerticalAlignBottom';
 import EditIcon from '@mui/icons-material/Edit';
 import NutrimentsProgress from "./components/NutrimentsProgress.jsx";
 import NutrimentsCalculator from "./components/NutrimentsCalculator.jsx";
+import Tooltip from "@mui/material/Tooltip";
+import { useTheme } from '@mui/material/styles';
+import Check from "./assets/sounds/check.mp3";
+import Piano from "./assets/sounds/piano.mp3";
 
 
 function Add({date, user}) {
@@ -71,22 +73,25 @@ function Add({date, user}) {
     const [atTop, setAtTop] = useState(window.scrollY <= 300)
 
     const [atBottom, setAtBottom] = useState(window.scrollY > 600)
+    //theme control
+    const theme = useTheme();
 
 
     // the meal type
     const type = searchParams.get("type");
-
-    const fart = new Audio(Fart)
+    //sounds
+    const check = new Audio(Check);
+    const piano = new Audio(Piano);
 
     // search type
     const searching = [
         {
-            value:1,
-            label:"Products"
+            value: 1,
+            label: "Products"
         },
         {
-            value:2,
-            label:"Basic"
+            value: 2,
+            label: "Basic"
         }
     ]
 
@@ -129,7 +134,12 @@ function Add({date, user}) {
         top: '50%',
         left: '50%',
         backgroundImage: `
-        linear-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.9)),
+         linear-gradient(
+            ${theme.palette.mode === 'dark'
+            ? 'rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.9)'
+            : 'rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.35)'
+        }
+        ),
         url(${currentFood.image || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRchtrnoMJecCD6N44jBM9IDEZOf-noNxcwwIzlSv85lQ&s=10"})
         `,
         backgroundRepeat: 'no-repeat',
@@ -139,6 +149,7 @@ function Add({date, user}) {
 
         transform: 'translate(-50%, -50%)',
         width: {xs: 250, sm: 400},
+
         bgcolor: 'background.paper',
         border: '2px solid #000',
         borderRadius: '20px',
@@ -156,7 +167,7 @@ function Add({date, user}) {
         '&:hover': {
             color: 'black'
         },
-        color: "white",
+        color: "Aqua",
         backgroundColor: "transparent",
     }
 
@@ -183,8 +194,8 @@ function Add({date, user}) {
     }
 
     async function handleSubmit() {
-        fart.currentTime = 6.5
-        await fart.play()
+        check.currentTime = 0
+        await check.play()
         setOpenNotification(true);
         handleClose();
 
@@ -229,6 +240,8 @@ function Add({date, user}) {
             });
             setFood(prev => [...prev, res.data]
             );
+            check.currentTime=0
+            await check.play()
             setOpenNotification(true);
 
 
@@ -269,6 +282,8 @@ function Add({date, user}) {
             const updatedFood = foods.filter(food => food.id !== id);
             setFood(updatedFood);
         }
+        piano.currentTime=0
+        await piano.play()
         setLoading(false);
     }
 
@@ -297,8 +312,8 @@ function Add({date, user}) {
                     : food)
             setFood(updatedFoods)
             setOpenNotification(true);
-            fart.currentTime = 6.5;
-            fart.play()
+            check.currentTime = 0;
+            check.play()
         } else {
             setCurrentFood(f)
             setOpenModal(true);
@@ -372,6 +387,7 @@ function Add({date, user}) {
                 alignItems: 'center',
                 gap: '1rem',
                 maxWidth: "100%",
+                minHeight: 500,
                 width: '100%',
                 padding: '2rem',
             }}>
@@ -395,7 +411,7 @@ function Add({date, user}) {
                                     native: true,
                                 },
                             }}
-                            // helperText="search type"
+
                         >
                             {searching.map((option) => (
                                 <option key={option.value} value={option.label}>
@@ -403,6 +419,7 @@ function Add({date, user}) {
                                 </option>
                             ))}
                         </TextField>
+
                         <InputBase
                             onChange={event => {
                                 setSearchInput(event.target.value)
@@ -412,11 +429,16 @@ function Add({date, user}) {
                             placeholder="food"
                             inputProps={{'aria-label': 'search food by name'}}
                         />
-                        <IconButton onClick={()=>searchFoodApi(page)} type="button" sx={{p: '10px'}} aria-label="search">
-                            <SearchIcon/>
-                        </IconButton>
+                        <Tooltip title={"Search"} placement={"right"}>
+                            <IconButton onClick={() => searchFoodApi(page)} type="button" sx={{p: '10px'}}
+                                        aria-label="search">
+                                <SearchIcon/>
+                            </IconButton>
+                        </Tooltip>
                     </Box>
                 </Paper>
+
+                {!foods.length > 0 && <h1>No foods added yet </h1>}
                 <Box sx={{
                     display: "grid",
                     gridTemplateColumns: {sm: "1fr 1fr", lg: "1fr 1fr 1fr"},
@@ -424,126 +446,140 @@ function Add({date, user}) {
                 }}>
                     {foods.length > 0 && foods.map(food => (
                         <div key={food.id}>
-                            <Card onClick={() => handleOpen(food)} sx={{
-                                width: 300,
-                            }}>
-                                <CardActionArea sx={{display: "flex", flexWrap: "wrap", justifyContent: "start"}}>
+                            <Tooltip title={"Add"} placement={"top"}>
+                                <Card onClick={() => handleOpen(food)} sx={{
+                                    width: 300,
+                                }}>
+                                    <CardActionArea sx={{display: "flex", flexWrap: "wrap", justifyContent: "start"}}>
 
-                                    <Box sx={{display: "flex"}}>
-                                        {food.api && imageLoading ?
-                                            (<Skeleton variant="rounded" animation="wave" width={100} height={150}/>) :
+                                        <Box sx={{display: "flex"}}>
+                                            {food.api && imageLoading ?
+                                                (<Skeleton variant="rounded" animation="wave" width={100}
+                                                           height={150}/>) :
 
-                                            <CardMedia
-                                                component="img"
-                                                onLoad={() => setImageLoading(false)}
-                                                onError={() => setImageLoading(false)}
-                                                src={food.api ? food.image : !food.api && food.image ? food.image : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRchtrnoMJecCD6N44jBM9IDEZOf-noNxcwwIzlSv85lQ&s=10"}
-                                                sx={{
-                                                    maxWidth: 100,
-                                                    maxHeight: 150,
-                                                    mr: 1,
-                                                    mb: 1,
-                                                    // float: "left",
-                                                    cursor: "pointer",
-                                                    borderRadius: "10px",
-                                                }}/>}
+                                                <CardMedia
+                                                    component="img"
+                                                    onLoad={() => setImageLoading(false)}
+                                                    onError={() => setImageLoading(false)}
+                                                    src={food.api ? food.image : !food.api && food.image ? food.image : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRchtrnoMJecCD6N44jBM9IDEZOf-noNxcwwIzlSv85lQ&s=10"}
+                                                    sx={{
+                                                        maxWidth: 100,
+                                                        maxHeight: 150,
+                                                        mr: 1,
+                                                        mb: 1,
+                                                        // float: "left",
+                                                        cursor: "pointer",
+                                                        borderRadius: "10px",
+                                                    }}/>}
+                                            <Box sx={{
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                alignItems: 'center',
+                                                alignContent: 'center',
+                                                justifyContent: 'center',
+                                                // display: 'flow-root',
+
+                                            }}>
+
+                                                <Box>
+                                                    <Typography gutterBottom variant="h5" component="div">
+                                                        {food.name}
+                                                    </Typography>
+                                                </Box>
+                                                <Box>
+                                                    <Typography variant="h6"
+                                                                sx={{
+                                                                    color: 'text.secondary',
+                                                                    fontSize: {xs: 10, sm: 15}
+                                                                }}>
+                                                        Quantity: {food.quantity}{food.unit}
+                                                    </Typography>
+                                                </Box>
+                                                {food.category && <Box>
+                                                    <Typography variant="h6"
+                                                                sx={{
+                                                                    color: 'text.secondary',
+                                                                    fontSize: {xs: 10, sm: 15}
+                                                                }}>
+                                                        Category: {food.category}
+                                                    </Typography>
+                                                </Box>}
+
+                                            </Box>
+                                        </Box>
+
                                         <Box sx={{
                                             display: 'flex',
-                                            flexDirection: 'column',
+                                            // clear: "both",
+                                            gap: '1rem',
+                                            // mx: "1rem",
                                             alignItems: 'center',
-                                            alignContent: 'center',
-                                            justifyContent: 'center',
-                                            // display: 'flow-root',
-
+                                            justifyContent: 'start',
+                                            // position: 'relative',
+                                            // right: 50,
+                                            my: "1rem",
+                                            // mb: "1rem",
+                                            // paddingTop: '1rem',
                                         }}>
-
-                                            <Box>
-                                                <Typography gutterBottom variant="h5" component="div">
-                                                    {food.name}
-                                                </Typography>
-                                            </Box>
-                                            <Box>
-                                                <Typography variant="h6"
-                                                            sx={{color: 'text.secondary', fontSize: {xs: 10, sm: 15}}}>
-                                                    Quantity: {food.quantity}{food.unit}
-                                                </Typography>
-                                            </Box>
-                                            {food.category && <Box>
-                                                <Typography variant="h6"
-                                                            sx={{color: 'text.secondary', fontSize: {xs: 10, sm: 15}}}>
-                                                    Category: {food.category}
-                                                </Typography>
-                                            </Box>}
+                                            <NutrimentsProgress user={user} value={food.calorie}
+                                                                nType={"calorie_goal"}/>
+                                            <NutrimentsProgress user={user} value={food.carb} nType={"carb"}/>
+                                            <NutrimentsProgress user={user} value={food.fat} nType={"fat"}/>
+                                            <NutrimentsProgress user={user} value={food.protein} nType={"protein"}/>
 
                                         </Box>
-                                    </Box>
-
-                                    <Box sx={{
-                                        display: 'flex',
-                                        // clear: "both",
-                                        gap: '1rem',
-                                        // mx: "1rem",
-                                        alignItems: 'center',
-                                        justifyContent: 'start',
-                                        // position: 'relative',
-                                        // right: 50,
-                                        my: "1rem",
-                                        // mb: "1rem",
-                                        // paddingTop: '1rem',
-                                    }}>
-                                        <NutrimentsProgress user={user} value={food.calorie}
-                                                            nType={"calorie_goal"}/>
-                                        <NutrimentsProgress user={user} value={food.carb} nType={"carb"}/>
-                                        <NutrimentsProgress user={user} value={food.fat} nType={"fat"}/>
-                                        <NutrimentsProgress user={user} value={food.protein} nType={"protein"}/>
-
-                                    </Box>
 
 
-                                    <Box sx={{width: "100%", display: "flex", justifyContent: "space-around"}}>
-                                        {!food.api ?
-                                            <>
-                                                <IconButton
-                                                    onClick={async (event) => {
-                                                        event.stopPropagation();
-                                                        await deleteFood(food.id);
-                                                    }}
-                                                    aria-label="delete"
-                                                    color="error"
-                                                >
-                                                    <DeleteForeverIcon/>
-                                                </IconButton>
-                                                <IconButton
-                                                    onClick={async (event) => {
-                                                        event.stopPropagation();
-                                                        setEditFood(true)
-                                                        setCurrentFood(food)
-                                                        await updateFood(food, false);
-                                                    }
-                                                    }
-                                                    aria-label="Add"
-                                                    color="warning"
-                                                >
-                                                    <EditIcon/>
-                                                </IconButton>
+                                        <Box sx={{width: "100%", display: "flex", justifyContent: "space-around"}}>
+                                            {!food.api ?
+                                                <>
+                                                    <Tooltip title={"Delete"} placement={"left-start"}>
+                                                        <IconButton
+                                                            onClick={async (event) => {
+                                                                event.stopPropagation();
+                                                                await deleteFood(food.id);
+                                                            }}
+                                                            aria-label="delete"
+                                                            color="error"
+                                                        >
+                                                            <DeleteForeverIcon/>
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                    <Tooltip title={"Edit"} placement={"right-start"}>
+                                                        <IconButton
+                                                            onClick={async (event) => {
+                                                                event.stopPropagation();
+                                                                setEditFood(true)
+                                                                setCurrentFood(food)
+                                                                await updateFood(food, false);
+                                                            }
+                                                            }
+                                                            aria-label="Add"
+                                                            color="warning"
+                                                        >
+                                                            <EditIcon/>
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </> :
+                                                <Tooltip title={"Add to personal foods"} placement={"top"}>
+                                                    <IconButton
+                                                        onClick={async (event) => {
+                                                            event.stopPropagation();
+                                                            await addFood(food);
+                                                        }
+                                                        }
+                                                        aria-label="Add"
+                                                        color="primary"
+                                                    >
+                                                        <AddIcon/>
+                                                    </IconButton>
+                                                </Tooltip>
+                                            }
+                                        </Box>
 
-                                            </> :
-                                            <IconButton
-                                                onClick={async (event) => {
-                                                    event.stopPropagation();
-                                                    await addFood(food);
-                                                }
-                                                }
-                                                aria-label="Add"
-                                                color="primary"
-                                            >
-                                                <AddIcon/>
-                                            </IconButton>
-                                        }
-                                    </Box>
-
-                                </CardActionArea>
-                            </Card>
+                                    </CardActionArea>
+                                </Card>
+                            </Tooltip>
 
                         </div>
                     ))}</Box>
@@ -584,11 +620,11 @@ function Add({date, user}) {
 
                             <Box sx={{width: {xs: 180, sm: 300}, marginTop: 4, mb: 2}}>
 
-                                <Slider color="success" onChange={handleChange} max={1000}
+                                <Slider  onChange={handleChange} max={1000}
                                         defaultValue={1}
                                         aria-label="quantity"
                                         valueLabelDisplay="auto" sx={{
-                                    maxWidth: {xs: 200, sm: 300}
+                                    maxWidth: {xs: 200, sm: 300},color:"#9FED72"
                                 }} value={quantity}/>
                             </Box>
                             <Button onClick={handleSubmit}>Add</Button>
@@ -657,21 +693,23 @@ function Add({date, user}) {
                 </Modal>
             </Paper>
 
-            <Box sx={{
-                '& > :not(style)': {m: 1},
-                position: "fixed",
-                bottom: 20,
-                right: 20,
-                zIndex: 1000
-            }}>
-                <Fab onClick={() => {
-                    setEditFood(false)
-                    handleOpenModal()
-                }}
-                     size="medium" color="primary" aria-label="add">
-                    <AddIcon/>
-                </Fab>
-            </Box>
+            <Tooltip title={"Add Custom food?"} placement={"top"}>
+                <Box sx={{
+                    '& > :not(style)': {m: 1},
+                    position: "fixed",
+                    bottom: 20,
+                    right: 20,
+                    zIndex: 1000
+                }}>
+                    <Fab onClick={() => {
+                        setEditFood(false)
+                        handleOpenModal()
+                    }}
+                         size="medium" color="primary" aria-label="add">
+                        <AddIcon/>
+                    </Fab>
+                </Box>
+            </Tooltip>
 
             <Snackbar
                 open={openNotification}

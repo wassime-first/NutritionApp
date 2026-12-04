@@ -1,21 +1,30 @@
-import {StrictMode} from 'react'
-import {createRoot} from 'react-dom/client'
+import { StrictMode, useState } from 'react'
+import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
-import {ThemeProvider, createTheme} from '@mui/material/styles'
+import { ThemeProvider, createTheme } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
-import {BrowserRouter} from "react-router-dom";
+import { BrowserRouter } from "react-router-dom"
 
-const darkTheme = createTheme({
-    palette: {
-        mode: 'dark',
-    },
-})
+function Root() {
 
-createRoot(document.getElementById('root')).render(
-    <ThemeProvider theme={darkTheme}>
-        <CssBaseline/>
-        <BrowserRouter>
-            <App/>
-        </BrowserRouter>
-    </ThemeProvider>
-)
+    const [mode, setMode] = useState(
+        localStorage.getItem("mode") ?? "dark"
+    );
+
+    const darkTheme = createTheme({
+        palette: {
+            mode: mode,
+        },
+    });
+
+    return (
+        <ThemeProvider theme={darkTheme}>
+            <CssBaseline />
+            <BrowserRouter>
+                <App mode={mode} setMode={setMode} />
+            </BrowserRouter>
+        </ThemeProvider>
+    );
+}
+
+createRoot(document.getElementById('root')).render(<Root />);

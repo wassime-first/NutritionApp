@@ -5,7 +5,6 @@ import {useEffect, useState} from "react";
 import axios from "./api/axios.js";
 import Progress from "./Progress.jsx";
 import Paper from "@mui/material/Paper";
-import Snoring from "../src/assets/sounds/YTDown.com_Shorts_Media_V4ibUx_Vg28_Snoring-meme-tiktok_007_48k.m4a"
 import {Typography} from "@mui/material";
 import NutrimentsProgress from "./components/NutrimentsProgress.jsx";
 import Button from "@mui/material/Button";
@@ -14,6 +13,8 @@ import AccessibilityIcon from '@mui/icons-material/Accessibility';
 import TodayIcon from '@mui/icons-material/Today';
 import ModeStandbyIcon from '@mui/icons-material/ModeStandby';
 import CalculateIcon from '@mui/icons-material/Calculate';
+import Piano from "./assets/sounds/piano.mp3"
+
 
 function Home(props) {
 
@@ -22,10 +23,14 @@ function Home(props) {
     const [meals, setMeals] = useState([]);
     const categories = ["breakfast", "lunch", "dinner"];
     const {state} = useLocation();
-    const goal = state?.goal || props.calories;
+    const goal = state?.goal ?? props.calories;
+    const user = state?.user ?? props.user;
+    const date = state?.date ?? props.date;
     const [currentCal, setCurrentCal] = useState(0);
-    const snoring = new Audio(Snoring);
+    const piano = new Audio(Piano)
     const navigate = useNavigate();
+
+    console.log([ user]);
 
     const all = meals.reduce((sum, meal) => ({
         fat: sum.fat + Number(meal.fat || 0),
@@ -40,7 +45,7 @@ function Home(props) {
     });
 
     useEffect(() => {
-        axios.get("/api/meals", {params: {date:props.date}})
+        axios.get("/api/meals", {params: {date:date}})
             .then(res => {
                 setMeals(res.data);
                 let cals = 0
@@ -50,11 +55,11 @@ function Home(props) {
                 setCurrentCal(cals)
 
             })
-    }, [props.date])
+    }, [date])
 
     async function handleDelete(id) {
-        snoring.currentTime = 4
-        await snoring.play()
+        piano.currentTime = 0
+        await piano.play()
         setLoading(true);
         setMealId(id);
         try {
@@ -101,35 +106,62 @@ function Home(props) {
                         </Box>
                         <Box>
 
-                            <DaysProgress user={props.user} />
+                            <DaysProgress user={user} />
                             <Typography  variant="body" sx={{ fontSize:{xs:10,sm:15},display:"flex",gap:1,alignItems:"center" }} color="text.secondary">
                                <ModeStandbyIcon/> Daily calories {goal} kcal
                             </Typography>
                             <br/>
                             <Typography variant="body" sx={{ fontSize:{xs:10,sm:15},display:"flex",gap:1,alignItems:"center"   }} color="text.secondary">
-                                <TodayIcon/> Target Date {props.user.target_date}
+                                <TodayIcon/> Target Date {user.target_date}
                             </Typography>
                             <br/>
                             <Typography variant="body" sx={{ fontSize:{xs:10,sm:15},display:"flex",gap:1,alignItems:"center"   }} color="text.secondary">
-                                <AccessibilityIcon/> Target weight {props.user.weight_goal}kg
+                                <AccessibilityIcon/> Target weight {user.weight_goal}kg
                             </Typography>
                             <br/>
 
                             <Button onClick={()=>navigate("/calculator")} sx={{my:1, borderRadius:5}} size="small" color="warning" variant="outlined"><CalculateIcon/> Recalculate goal  </Button>
                             <Box sx={{display:"flex", flexWrap:"wrap",justifyContent:"start",gap:"10px",my:1}}>
-                                <NutrimentsProgress user={props.user} value={all.cal}
+                                <NutrimentsProgress user={user} value={all.cal}
                                                     nType="calorie_goal"/>
-                                <NutrimentsProgress user={props.user} value={all.carb} nType="carb"/>
-                                <NutrimentsProgress user={props.user} value={all.fat} nType="fat"/>
-                                <NutrimentsProgress user={props.user} value={all.protein} nType="protein"/>
+                                <NutrimentsProgress user={user} value={all.carb} nType="carb"/>
+                                <NutrimentsProgress user={user} value={all.fat} nType="fat"/>
+                                <NutrimentsProgress user={user} value={all.protein} nType="protein"/>
 
                             </Box>
                         </Box>
                     </Box>
                 </Paper>
             ) : (
-                <h1>Set a goal to start</h1>
+                <Paper
+                    elevation={2}
+                    sx={{
+                        mb: 2,
+                        borderRadius: 3,
+                        overflow: "hidden",
+                        padding: "10px",
+                        width: {xs:300, sm:500},
+                        height: "100%",
+                        flexGrow: 1,
+                    }}
+                >
+                    <Box sx={{height: "100%",flexGrow: 1,}}>
+                        <Box sx={{display:"flex", flexWrap:"wrap",justifyContent:"center", flexDirection:"column", alignItems:"center",gap:"10px",flexGrow:1,height: "100%",}}>
+
+
+                            <Typography variant="h1" sx={{ fontSize:{xs:20,sm:30},display:"flex",gap:1,alignItems:"center"   }} color="text.secondary">
+                                <ModeStandbyIcon/> Set a goal to start
+                            </Typography>
+                            <br/>
+
+                            <Button onClick={()=>navigate("/calculator")} sx={{my:1, borderRadius:5}} size={"large"} color="warning" variant="outlined"><CalculateIcon/> Calculate goal  </Button>
+
+                        </Box>
+                    </Box>
+                </Paper>
             )}
+
+            {goal &&
 
             <Box sx={{
                 display: "flex",
@@ -139,7 +171,7 @@ function Home(props) {
                 {categories.map(category => (
                     <Card
                         key={category}
-                        user={props.user}
+                        user={user}
                         title={category.charAt(0).toUpperCase() + category.slice(1)}
                         meals={meals.filter(meal => meal.type === category)}
                         addLink={`/add-meal?type=${category}`}
@@ -148,7 +180,7 @@ function Home(props) {
                         mealId={mealId}
                     />
                 ))}
-            </Box>
+            </Box> }
 
         </main>
     );

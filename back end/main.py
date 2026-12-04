@@ -1,15 +1,13 @@
-
 from flask import Flask, request, jsonify
 from flask_bootstrap import Bootstrap
 from db import session, User, Food, Meal
 from flask_login import LoginManager, login_user, logout_user, current_user, login_required
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import date,timedelta
+from datetime import date, timedelta
 from api import search_food, search_normal_food
 import os
 from dotenv import load_dotenv
 from flask_cors import CORS
-
 
 load_dotenv()
 SECRET_KEY = os.getenv('SECRET_KEY')
@@ -28,7 +26,6 @@ CORS(app, origins=[
     "http://localhost:5173",
     "https://nutritionapp-kce9.onrender.com"
 ], supports_credentials=True)
-
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -86,16 +83,16 @@ def user_data():
     except (TypeError, ValueError):
         return jsonify({"error": "Invalid date"}), 400
 
+    daily_deficit = int(((int(weight) - int(weight_goal)) * 7700) / int(days_goal))
 
-    daily_deficit = int(((int(weight)-int(weight_goal))*7700)/int(days_goal))
+    if daily_deficit < 0:
 
-
-    if daily_deficit<0:
-
-        calorie_goal = int(int(10 * int(weight) + 6.25 * int(height) - 5 * int(age) + 5)*float(activity))+abs(daily_deficit)
+        calorie_goal = int(int(10 * int(weight) + 6.25 * int(height) - 5 * int(age) + 5) * float(activity)) + abs(
+            daily_deficit)
 
     else:
-        calorie_goal = int(int(10 * int(weight) + 6.25 * int(height) - 5 * int(age) + 5)*float(activity))-daily_deficit
+        calorie_goal = int(
+            int(10 * int(weight) + 6.25 * int(height) - 5 * int(age) + 5) * float(activity)) - daily_deficit
 
     protein = int(weight) * 1.5
     protein_calories = protein * 4
@@ -118,14 +115,33 @@ def user_data():
         current_user.goal_start_date = goal_start_date
         current_user.target_date = target_date
         session.commit()
-        return {"goal": calorie_goal}
+        current_date = date.today()
+        days = (current_date - current_user.goal_start_date).days
+        return {
+            "goal": calorie_goal,
+            "name": current_user.name,
+            "id": current_user.id,
+            "email": current_user.email,
+            "calorie_goal": current_user.calorie_goal,
+            "age": current_user.age,
+            "height": current_user.height,
+            "weight": current_user.weight,
+            "protein": current_user.protein,
+            "carb": current_user.carb,
+            "fat": current_user.fat,
+            "weight_goal": current_user.weight_goal,
+            "days_goal": current_user.days_goal,
+            "days_passed": days,
+            "goal_start_date": current_user.goal_start_date.isoformat(),
+            "target_date": current_user.target_date.isoformat(),
+            "logged_in": True,
+        }
     except:
         return {"error": "Something went wrong"}
 
 
 @app.route('/api/login', methods=['POST'])
 def login():
-    username = request.json.get('name')
     password = request.json.get('password')
     email = request.json.get('email')
     user_in = session.query(User).filter(User.email == email).first()
@@ -133,34 +149,55 @@ def login():
         if check_password_hash(user_in.password, password):
             login_user(user_in, remember=True)
             current_date = date.today()
-            days = (current_date - current_user.goal_start_date).days
+            if current_user.calorie_goal:
+                days = (current_date - current_user.goal_start_date).days
+                return {
+                    "name": current_user.name,
+                    "id": current_user.id,
+                    "email": current_user.email,
+                    "calorie_goal": current_user.calorie_goal,
+                    "protein": current_user.protein,
+                    "carb": current_user.carb,
+                    "fat": current_user.fat,
+                    "weight_goal": current_user.weight_goal,
+                    "days_goal": current_user.days_goal,
+                    "days_passed": days,
+                    "goal_start_date": current_user.goal_start_date.isoformat(),
+                    "target_date": current_user.target_date.isoformat(),
+                }
+            else:
+                return {
+                    "name": current_user.name,
+                    "id": current_user.id,
+                    "email": current_user.email,
+                }
+        else:
+            return jsonify({"error": "Invalid password"})
+    else:
+        return jsonify({"error": "Invalid email or it doesn't exist"})
+
+
+@app.route('/api/signup', methods=['POST'])
+def signup():
+    username = request.json.get('name')
+    password = request.json.get('password')
+    email = request.json.get('email')
+    user_in = session.query(User).filter(User.email == email).first()
+    if user_in:
+        return jsonify({"error": "User already exists"})
+    else:
+        if username and password and email:
+            new_user = User(name=username, email=email, password=generate_password_hash(password, salt_length=10))
+            session.add(new_user)
+            session.commit()
+            login_user(new_user, remember=True)
             return {
                 "name": current_user.name,
                 "id": current_user.id,
                 "email": current_user.email,
-                "calorie_goal": current_user.calorie_goal,
-                "protein": current_user.protein,
-                "carb": current_user.carb,
-                "fat": current_user.fat,
-                "weight_goal": current_user.weight_goal,
-                "days_goal": current_user.days_goal,
-                "days_passed": days,
-                "goal_start_date": current_user.goal_start_date.isoformat(),
-                "target_date": current_user.target_date.isoformat(),
             }
-    else:
-        new_user = User(name=username, email=email, password=generate_password_hash(password, salt_length=10))
-        session.add(new_user)
-        session.commit()
-        login_user(new_user, remember=True)
-        return {
-            "name": current_user.name,
-            "id": current_user.id,
-            "email": current_user.email,
-        }
-    return {
-        'logged_in': current_user.is_authenticated,
-    }
+        else:
+            return jsonify({"error": "All data is required"})
 
 
 @app.route('/api/food', methods=["GET"])
@@ -171,11 +208,11 @@ def food():
          "name": f.name,
          "calorie": f.calories_per_100g,
          "image": f.image_url,
-         "fat":f.fat,
-         "carb":f.carb,
-         "protein":f.protein,
-         "unit":f.unit,
-         "quantity":f.quantity
+         "fat": f.fat,
+         "carb": f.carb,
+         "protein": f.protein,
+         "unit": f.unit,
+         "quantity": f.quantity
          }
         for f in all_food
     ]
@@ -257,7 +294,15 @@ def delete_meal():
             "name": meal["name"],
             "calories": meal["calories"],
             "type": meal["type"],
-            "date": meal["date"]
+            "date": meal["date"],
+            "fat": meal["fat"],
+            "protein": meal["protein"],
+            "carb": meal["carb"],
+            "calorie": meal["calories"],
+            "quantity": meal["quantity"],
+            "unit": meal["unit"],
+            "image": meal["image"],
+
         }
         for meal in meals if meal["id"] != id
     ]
@@ -310,7 +355,7 @@ def search_foods():
     food_type = request.args.get('type')
 
     print(f'name: {name}, page: {page}, type: {food_type}')
-    if food_type=="Basic":
+    if food_type == "Basic":
         data = search_normal_food(name=name, page=page)
     else:
         data = search_food(name=name, page=page)
@@ -374,4 +419,4 @@ def logout():
 
 
 if __name__ == '__main__':
-    app.run()
+    app.run(debug=True, port=5001)

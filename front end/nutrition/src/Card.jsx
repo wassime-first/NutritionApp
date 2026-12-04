@@ -7,7 +7,8 @@ import {
     ListItem, ListItemSecondaryAction,
     ListItemText,
     Paper,
-    Typography
+    Typography,
+    Tooltip
 } from "@mui/material";
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import AddIcon from "@mui/icons-material/Add";
@@ -34,7 +35,6 @@ function Card({title, meals = [], addLink, onDelete, loading, mealId, user}) {
             protein: 0,
             cal: 0
         });
-        // console.log(meals[0].protein);
 
         setAll(totals);
     }, [meals])
@@ -127,6 +127,7 @@ function Card({title, meals = [], addLink, onDelete, loading, mealId, user}) {
                     </Box>
 
                     {/* Add meal link */}
+                    <Tooltip title={'Add Food'} placement="left-start" >
                     <IconButton
                         component={Link}
                         to={addLink}
@@ -136,6 +137,7 @@ function Card({title, meals = [], addLink, onDelete, loading, mealId, user}) {
                     >
                         <AddIcon/>
                     </IconButton>
+                    </Tooltip>
                 </Box>
 
                 {/* Collapsible content */}

@@ -18,7 +18,7 @@ import Check from "../public/images/check.svg"
 import Weight from "../public/images/Weight.svg"
 import Time from "../public/images/time.svg"
 import Goal from "../public/images/Goal.svg"
-
+import { useTheme } from '@mui/material/styles';
 
 function Calculator() {
     const today = new Date();
@@ -59,6 +59,7 @@ function Calculator() {
     const [loading, setLoading] = useState(false);
     const [err, setError] = useState(false);
     const navigate = useNavigate();
+    const theme = useTheme();
 
     function handleChange(e) {
         const n = e.target.name;
@@ -71,7 +72,7 @@ function Calculator() {
                 setWeight(value)
             } else if (n === "height") {
                 setHeight(value)
-            } else if (n === "WeightGoal") {
+            } else if (n === "weightGoal") {
                 setWeightGoal(value)
             }else if (n === "days") {
                 setDaysGoal(value)
@@ -103,7 +104,9 @@ function Calculator() {
                 setLoading(false)
                 navigate("/home", {
                     state: {
-                        goal: res.data.goal
+                        goal: res.data.goal,
+                        user: res.data,
+                        date: res.data.goal_start_date,
                     }
                 })
             }
@@ -145,7 +148,7 @@ function Calculator() {
                                            my: 5,
                                            borderRadius: 50,
                                            // padding:2,
-                                           backgroundColor: "white",
+                                           backgroundColor: `${theme.palette.mode ==="light" ? "#9FED72":"white"}`,
 
                                        }}
                                        image={step === 1 ? ageImg : step === 2 ? weightImg :step===3 ? heightImg: step===4 ? Goal :step===5 ? Time: Sport}
@@ -187,7 +190,7 @@ function Calculator() {
                             :step === 4 ? "Weight goal (kg)"
                                                        : "Days goal"}
                                        error={err}
-                                       helperText={err && "Daddy Chill"}
+                                       helperText={err && "Something Went Wrong"}
                                        variant="outlined"/>
                                 :
 

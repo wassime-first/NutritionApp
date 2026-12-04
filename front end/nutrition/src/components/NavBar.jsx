@@ -12,6 +12,9 @@ import NavDrawer from "../components/NavDrawer.jsx";
 import HomeIcon from '@mui/icons-material/Home';
 import Divider from '@mui/material/Divider';
 import CalculateIcon from '@mui/icons-material/Calculate';
+import {Tooltip} from "@mui/material";
+import ModeSwitch from "./ModeSwitch.jsx";
+
 
 
 function NavBar(props) {
@@ -19,6 +22,7 @@ function NavBar(props) {
 
     const navigate = useNavigate();
     const [openDrawer, setOpenDrawer] = useState(false);
+
 
     function redirectCalculator() {
         navigate("/calculator");
@@ -30,45 +34,70 @@ function NavBar(props) {
 
     return (
         <Box sx={{display: "flex", width: '100%', position: "fixed", top: 1, zIndex: 900}}>
-            <AppBar position="static">
+            <AppBar position="static" sx={(theme) => ({
+                backgroundColor: theme.palette.mode === 'dark'
+                    ? '#121212'
+                    : '#9FED72',
+                color: theme.palette.mode === 'dark'
+                    ? '#ffffff'
+                    : '#000000',
+
+            })}>
                 <Toolbar sx={{
                     display: "flex",
-                    justifyContent: {xs: "center",sm:"space-between"},
+                    justifyContent: {xs: "center", sm: "space-between"},
                     alignItems: "center",
-                    gap:"1rem"
+                    gap: "1rem"
                 }}>
                     <Box sx={{
-                        display: {sm:"none"},
+                        display: {sm: "none"},
                     }}>
-                        <IconButton onClick={()=> setOpenDrawer(true)} >
-                            <MenuIcon />
-                        </IconButton>
+                        <Tooltip title={'Menu'} placement="bottom">
+                            <IconButton onClick={() => setOpenDrawer(true)}>
+                                <MenuIcon/>
+                            </IconButton>
+                        </Tooltip>
                     </Box>
-                    <Box sx={{display:{xs:"none", sm:"flex"}, alignItems: "center",gap:"1rem"}}>
-                        <IconButton
-                            onClick={redirectCalculator}
-                            size="large"
-                            edge="start"
-                            color="inherit"
-                            aria-label="menu"
 
-                        >
-                            <CalculateIcon/>
-                        </IconButton>
+                    <Box sx={{display: {xs: "none", sm: "flex"}, alignItems: "center", gap: "1rem"}}>
+                        <Tooltip title={"Calculate?"} placement={"bottom"}>
+                            <IconButton
+                                onClick={redirectCalculator}
+                                size="large"
+                                edge="start"
+                                color="inherit"
+                                aria-label="menu"
 
-                        <Divider orientation="vertical" variant="middle" flexItem />
+                            >
+                                <CalculateIcon/>
+                            </IconButton>
+                        </Tooltip>
 
-                        <Typography onClick={redirectHome} variant="h6" component="div"
-                                    sx={{flexGrow: 1, cursor: "pointer",display: "flex",gap:1, alignItems: "center"}}>
-                            <HomeIcon/> {props.name}
-                        </Typography>
+                        <Divider orientation="vertical" variant="middle" flexItem/>
+                        <Tooltip title={"Home"} placement={"bottom"}>
+                            <Typography onClick={redirectHome} variant="h6" component="div"
+                                        sx={{
+                                            flexGrow: 1,
+                                            cursor: "pointer",
+                                            display: "flex",
+                                            gap: 1,
+                                            alignItems: "center"
+                                        }}>
+                                <HomeIcon/> {props.name}
+                            </Typography>
+                        </Tooltip>
 
                     </Box>
+
                     <Date date={props.date} setDate={props.setDate}/>
 
+                    <ModeSwitch
+                        mode={props.mode}
+                        setMode={props.setMode}
+                    />
                     {props.loggedIn ?
                         <Button sx={{
-                            display: {xs:"none", sm:"flex"},
+                            display: {xs: "none", sm: "flex"},
                         }} onClick={props.logout} color="error">Logout</Button> : null
                     }
 
