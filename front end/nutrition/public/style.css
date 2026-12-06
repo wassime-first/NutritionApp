@@ -28,3 +28,28 @@ footer {
     /* Takes the space it needs */
     flex-shrink: 0;
 }
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+    width: 2px;
+    height: 2px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1e1e1e;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #064e3b, #10b981);
+}
+
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #10b981 #1e1e1e;
+}
